@@ -197,6 +197,10 @@ def _fake_client_factory(recorder):
                     return [{"id": 35, "name": "Tomatoes"}]
                 return [{"id": 21, "name": "Upper half"}, {"id": 17, "name": "Lower half"}]
 
+            async def add_stock(self, product_id, amount, **kwargs):
+                recorder.append(("add", product_id, amount, kwargs))
+                return [{"id": 1}]
+
             async def get_stock_entries(self, product_id):
                 return [
                     {
@@ -214,6 +218,22 @@ def _fake_client_factory(recorder):
         yield Client()
 
     return fake_client
+
+
+async def test_stock_add_tool_exposes_and_forwards_due_date_and_location(monkeypatch):
+    mcp = create_mcp_server()
+    calls = []
+    monkeypatch.setattr("grocy_mcp.mcp.server._get_client", _fake_client_factory(calls))
+
+    tool = await mcp.get_tool("stock_add_tool")
+    assert {"best_before_date", "location", "price", "note"} <= set(tool.parameters["properties"])
+    assert tool.parameters["required"] == ["product", "amount"]
+
+    await mcp.call_tool(
+        "stock_add_tool",
+        {"product": "Tomatoes", "amount": 6, "best_before_date": "2028-12", "location": "Upper"},
+    )
+    assert calls == [("add", 35, 6, {"best_before_date": "2028-12-31", "location_id": 21})]
 
 
 async def test_stock_transfer_tool_exposes_and_forwards_source(monkeypatch):

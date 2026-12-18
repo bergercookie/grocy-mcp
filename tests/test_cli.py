@@ -698,6 +698,23 @@ def _invoke_stock(fn_name, args):
     return result, mock_fn, mock_client
 
 
+def test_stock_add_command_passes_due_date_and_location():
+    result, mock_fn, client = _invoke_stock(
+        "stock_add",
+        ["add", "Tomatoes", "6", "--best-before", "2028-12", "--location", "Upper", "--price", "2"],
+    )
+    assert result.exit_code == 0
+    mock_fn.assert_awaited_once_with(
+        client,
+        "Tomatoes",
+        6.0,
+        best_before_date="2028-12",
+        location="Upper",
+        price=2.0,
+        note=None,
+    )
+
+
 def test_stock_transfer_command_passes_source_options():
     result, mock_fn, client = _invoke_stock(
         "stock_transfer",

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`stock_add` options**: `best_before_date` (`YYYY-MM-DD` or `YYYY-MM`, meaning the last day of that month), `location`, `price` and `note` are now exposed in the MCP tool and the CLI (`--best-before`, `--location`, `--price`, `--note`)
 - **`stock_transfer` options**: `from_location`, `best_before_date` and `stock_entry_id` in MCP and CLI (`--from`, `--best-before`, `--stock-entry-id`)
 - **Client**: `get_stock_entries()` for per-batch stock entries
 - **Testbed layer**: in-repo `testbed/` package for deterministic and provider-backed end-to-end Grocy workflow validation
